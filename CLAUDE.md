@@ -34,3 +34,57 @@ The `src/drawing-block/` module must have **zero imports from other `src/` modul
 - E2E tests live in `e2e/`
 - Run `npm test` for unit tests, `npm run test:e2e` for e2e
 - All tests must pass before merging
+
+---
+
+## How I expect you to write code
+
+**No shortcuts. "Simple" never means "sloppy."** A small diff that hardcodes,
+duplicates, or skips a test isn't simpler — it's deferred cost.
+
+1. **Fix causes, not symptoms.** Find the root cause before fixing. If you're
+   applying a workaround, say so explicitly and explain why. Never swallow an
+   exception or silence an error to make a problem disappear.
+
+2. **Think about consequences.** Before changing shared or widely-used code,
+   trace its callers and the invariants they rely on. A fix that's locally
+   correct but breaks something elsewhere — now or later — is not a fix.
+
+3. **SOLID, sensibly.** One responsibility per class/widget/function. Separate
+   pure logic from I/O so it can be tested. Inject dependencies that cross a
+   boundary so they're mockable. Don't add abstractions for things that don't
+   cross a boundary.
+
+4. **DRY about knowledge, not appearance.** Don't duplicate a rule or decision.
+   Code that merely looks similar but changes for different reasons stays
+   separate. When unsure, prefer duplication over a premature/wrong abstraction.
+
+5. **No hardcoded values.** No magic numbers or strings inline — give them
+   names. Environment/tenant/feature-specific values go in typed config in
+   application code, never scattered literals, never the database.
+
+6. **Readable & maintainable.** Clear names, short flat functions, early
+   returns over deep nesting. Comments explain *why*, not *what*. Match the
+   existing style of the file you're editing.
+
+7. **Testable, and prove it.** Ship a test for behavior you add or change. If
+   something is hard to test, that's a design smell — restructure until it
+   isn't. "Works but can't be tested" means it isn't done.
+
+A change is done only when: the cause (not a symptom) is fixed, no new hardcoded
+values, a test covers it, and the analyzer/formatter are clean.
+
+## Project facts
+
+> Keep these current as the repo evolves; only write what you've confirmed.
+
+- **Setup command:** `npm ci`
+- **Analyze/lint command:** `npm run lint` (ESLint) and `npm run typecheck` (`tsc --noEmit`)
+- **Test command (all):** `npm test` (Vitest unit) and `npm run test:e2e` (Playwright)
+- **Test command (single):** `npx vitest run src/body/apply.test.ts` (or `npx playwright test e2e/<file>.spec.ts`)
+- **Format command:** `npm run format` (`prettier --check`); auto-fix with `npm run format:fix`
+- **Run an app:** library: `npm run build` (tsup, ESM+CJS+dts); demo: `npx serve demo -p 3000`
+- **Repo layout:** `src/` library modules (`types`, `body`, `drawing-block`, `drawing`, `comments`, `adapter`, `export`); `e2e/` Playwright specs; `demo/` static demo; `dist/` build output; unit tests live as `*.test.ts` beside source.
+- **State management / data layer conventions:** immutable data (`readonly` props, pure apply/history functions returning new objects); branded ID types (`Brand<string, "Name">`); discriminated unions for polymorphic types; CRDT comments via Yjs; single-writer lease validation in `src/body/lease.ts`.
+- **Generated files NOT to hand-edit:** `dist/` (tsup build), `coverage/`, `*.tsbuildinfo`, `playwright-report/`, `test-results/` (all gitignored).
+- **Other gotchas worth recording:** `src/drawing-block/` must have zero imports from other `src/` modules (re-export instead) so it can be extracted standalone; update `README.md` + `ARCHITECTURE.md` when module structure / public API / dependency graph / patterns change; Vitest enforces an 80% coverage threshold (statements/branches/functions/lines).
